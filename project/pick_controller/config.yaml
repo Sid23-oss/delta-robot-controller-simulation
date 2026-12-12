@@ -1,0 +1,93 @@
+# Pick controller configuration: every gain and limit lives here.
+# Gains under `ftsmc` / `pd` are written by tune.py (see data/tuning_log.md for how they were chosen).
+
+sim:
+  physics_hz: 1000            # physics + control rate (500-1000 Hz)
+  robot_x: 0.0                # robot centre along the belt (m)
+  belt_speed: 0.0             # m/s at start (UI / tests change it)
+
+model:
+  nominal_payload: 0.0        # kg the dynamics model assumes on the cup (adds to the platform mass)
+  rod_correction: true        # true: forearms as uniform rods (0.4 % torque mismatch vs the sim);
+                              # false: rods massless + half mass lumped at each end (9-11 % mismatch),
+                              # see data/pick_controller/dynamics_check.json
+
+control:
+  controller: ftsmc           # ftsmc | pd   (same interface, flag-switchable)
+  velocity_estimator: kalman  # kalman (model-based observer, default) | lowpass (first-order filter below)
+  velocity_filter_hz: 120.0   # first-order low-pass on the measured joint velocity (velocity_estimator: lowpass)
+  observer_sigma_ddot: 541.741   # rad/s^3, observer disturbance random-walk rate = measured |d_dot| bound L (tune.py)
+  sensor:
+    encoder_bits: 20          # quantisation of the measured angle (2^bits counts per turn)
+    qd_noise_std: 0.01        # rad/s white noise on the measured velocity
+
+limits:
+  tau_max: 300.0              # N m, motor + gearbox peak torque (asset: robot.MOTOR_MAX_TORQUE)
+  qd_max: 12.0                # rad/s, motor speed limit (asset: 720 deg/s = 12.57 rad/s)
+  cart_v_max: 2.5             # m/s, TCP speed limit for trajectories
+  cart_a_max: 25.0            # m/s^2, TCP acceleration limit for trajectories
+
+ftsmc:                        # computed torque + FTSMC + super-twisting (written by tune.py)
+  alpha: 38.281
+  beta: 3.18709
+  gamma: 0.6
+  k1: 34.913
+  k2: 595.916
+  eps: 1.0e-4                 # rad, regularises (|e|+eps)^(gamma-1) at e = 0
+  v_max: 15.8874   # rad/s^2, super-twisting integrator clamp (anti-windup)
+  phi: 0.0181483   # rad/s, boundary layer sgn(s) -> sat(s/phi), sized by tune.py from the noise floor
+
+pd:                           # baseline: tau = Kp (q_d - q) + Kd (qd_d - qd) + G_hat(q)
+  kp: 1742
+  kd: 91.0114
+  gravity_comp: true
+
+design:                       # targets tune.py designs the FTSMC from
+  t_settle: 0.10              # s, sliding-phase settling time from e0
+  e0: 0.05                    # rad, design initial error (~3 cm at the TCP)
+  gamma: 0.6
+  e_cross: 0.002              # rad, error where the linear and terminal terms are equal
+  k1_factor: 1.5              # Levant: k1 = 1.5 sqrt(L)
+  k2_factor: 1.1              #         k2 = 1.1 L
+  v_max_factor: 1.5           # v_max = factor x measured |d| bound
+  phi_sigmas: 3.0             # boundary layer >= this many std of s measured while holding (noise floor)
+  phi_discrete_c: 10.0        # boundary layer >= c (k1^2 + k2) h^2 (accuracy of the sampled super-twisting)
+  pd_bandwidth_match: true    # PD: same natural frequency as FTSMC's linear part, critically damped
+
+task:
+  hover_height: 0.12          # m above the object top while tracking
+  grasp_press: -0.002         # m below the object top at grasp; negative = stop 2 mm above it (the suction
+                              # attach works up to 12 mm; touching would let the cup collider push the object)
+  lift_height: 0.25           # m above the grasp point after lifting (at least: object clears the rail)
+  carry_clearance: 0.05       # m between the hanging object's bottom and the rail / tray rim while carrying
+  latency: 0.02               # s, perception -> controller latency added to the prediction
+  grasp_tolerance: 0.003      # m, TCP error that counts as "at the grasp point"
+  grasp_settle: 0.03          # s the cup must stay within tolerance before closing
+  grasp_wait: 0.08            # s for the gripper to report the attach
+  place: [0.0, -0.95, 1.40]   # release point (TCP) over the bin; z is raised so the hanging object clears the rail
+  bin:                        # open-front chute bin beside the belt (catalog objects are up to ~1 m across)
+    x_half: 0.70              # m, half length along the belt (centred on the robot)
+    y_near: -0.58             # m, near edge (just outside the belt rail)
+    y_far: -1.80              # m, far wall
+    floor: 0.70               # m, floor height
+    wall: 0.25                # m, far / side wall height
+    lip: 0.03                 # m, near-side lip height
+    thick: 0.03               # m, plate thickness
+  timeouts: {track: 3.0, descend: 1.5, grasp: 0.5, lift: 1.5, place: 2.0, home: 2.0}
+  joint_margin_deg: 3.0       # reachability: stay this far from the joint limits
+  min_singularity: 0.08       # reachability: min parallel / serial singularity measure
+
+acceptance:
+  error_band_mm: 1.0          # TCP error band for "settled"
+  step_size_m: 0.05           # Cartesian step for the step test
+  payload_test_kg: 2.0        # nominal payload in the robustness test (+30 % = 2.6 kg on the plant)
+  payload_extra_frac: 0.30
+  friction: {static: 4.0, dynamic: 3.0, viscous: 2.0}   # added joint friction (N m, N m, N m s/rad)
+  static_picks: 20
+  static_success: 0.95
+  belt_picks_per_speed: 30
+  belt_success: 0.90
+  chatter_hz: 50.0            # torque content above this counts as chattering
+  chatter_hf_rms_max: 2.0     # N m, max RMS of the torque above chatter_hz (per joint)
+  chatter_hf_frac_max: 0.05   # max fraction of the (mean-removed) torque power above chatter_hz
+  settle_window: 0.8          # s after a step / trajectory end in which the band must be reached

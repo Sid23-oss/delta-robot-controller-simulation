@@ -1,0 +1,134 @@
+# Trash class hierarchy + market value (used by optimisation_technique.py and picking_alogorithm.py).
+#
+# Tree:  trash -> category -> material -> class (object_id 1..100 from simulation/object.py)
+# market_value (USD per item) = price_per_kg(material) * mass_kg * grade_factor
+# Update prices / grades here when the market moves: the robots' class priorities follow automatically
+# (market_value is recomputed on load; the stored number is just for reading).
+#
+# mass_kg is the nominal (catalogue) mass; real items vary +-15 % in size (about +-50 % in mass).
+# com_offset_fraction: centre of mass can sit up to this fraction of the half-size away from the
+# geometric centre (non-uniform items) - the vacuum controller plans pressure for that worst case.
+
+currency: USD
+com_offset_fraction: 0.35
+
+grades:          # quality factor applied to the material price
+  A: 1.0
+  B: 0.8
+  C: 0.55
+
+tree:            # category -> material -> scrap price (USD/kg)
+  metals:
+    copper: {price_per_kg: 6.80}
+    aluminium: {price_per_kg: 1.30}
+    steel: {price_per_kg: 0.28}
+  electronics:
+    e_waste: {price_per_kg: 3.20}
+  plastics:
+    HDPE: {price_per_kg: 0.60}
+    PET: {price_per_kg: 0.45}
+    PP: {price_per_kg: 0.35}
+  fibre:
+    cardboard: {price_per_kg: 0.14}
+
+classes:         # object_id -> class record
+  1: {name: box_001, kind: box, material: cardboard, grade: C, mass_kg: 4.493, market_value: 0.35}
+  2: {name: cylinder_002, kind: cylinder, material: PET, grade: B, mass_kg: 0.425, market_value: 0.15}
+  3: {name: sphere_003, kind: sphere, material: HDPE, grade: C, mass_kg: 3.070, market_value: 1.01}
+  4: {name: capsule_004, kind: capsule, material: PET, grade: A, mass_kg: 1.031, market_value: 0.46}
+  5: {name: cone_005, kind: cone, material: HDPE, grade: C, mass_kg: 3.138, market_value: 1.04}
+  6: {name: l_block_006, kind: l_block, material: steel, grade: A, mass_kg: 3.207, market_value: 0.90}
+  7: {name: t_block_007, kind: t_block, material: aluminium, grade: B, mass_kg: 1.394, market_value: 1.45}
+  8: {name: dumbbell_008, kind: dumbbell, material: copper, grade: A, mass_kg: 1.555, market_value: 10.57}
+  9: {name: cylinder_009, kind: cylinder, material: PET, grade: A, mass_kg: 4.951, market_value: 2.23}
+  10: {name: capsule_010, kind: capsule, material: PET, grade: C, mass_kg: 1.783, market_value: 0.44}
+  11: {name: cone_011, kind: cone, material: HDPE, grade: B, mass_kg: 2.646, market_value: 1.27}
+  12: {name: dumbbell_012, kind: dumbbell, material: e_waste, grade: A, mass_kg: 3.043, market_value: 9.74}
+  13: {name: l_block_013, kind: l_block, material: steel, grade: A, mass_kg: 4.023, market_value: 1.13}
+  14: {name: t_block_014, kind: t_block, material: steel, grade: A, mass_kg: 3.497, market_value: 0.98}
+  15: {name: cylinder_015, kind: cylinder, material: aluminium, grade: B, mass_kg: 2.343, market_value: 2.44}
+  16: {name: dumbbell_016, kind: dumbbell, material: e_waste, grade: B, mass_kg: 0.800, market_value: 2.05}
+  17: {name: cone_017, kind: cone, material: HDPE, grade: A, mass_kg: 4.781, market_value: 2.87}
+  18: {name: box_018, kind: box, material: cardboard, grade: A, mass_kg: 1.425, market_value: 0.20}
+  19: {name: capsule_019, kind: capsule, material: PET, grade: B, mass_kg: 3.875, market_value: 1.40}
+  20: {name: sphere_020, kind: sphere, material: HDPE, grade: B, mass_kg: 4.400, market_value: 2.11}
+  21: {name: t_block_021, kind: t_block, material: aluminium, grade: B, mass_kg: 2.055, market_value: 2.14}
+  22: {name: dumbbell_022, kind: dumbbell, material: e_waste, grade: B, mass_kg: 0.634, market_value: 1.62}
+  23: {name: box_023, kind: box, material: cardboard, grade: A, mass_kg: 1.307, market_value: 0.18}
+  24: {name: sphere_024, kind: sphere, material: HDPE, grade: B, mass_kg: 2.523, market_value: 1.21}
+  25: {name: t_block_025, kind: t_block, material: steel, grade: A, mass_kg: 4.926, market_value: 1.38}
+  26: {name: cylinder_026, kind: cylinder, material: PET, grade: B, mass_kg: 2.821, market_value: 1.02}
+  27: {name: sphere_027, kind: sphere, material: PP, grade: B, mass_kg: 2.383, market_value: 0.67}
+  28: {name: cylinder_028, kind: cylinder, material: PET, grade: B, mass_kg: 4.289, market_value: 1.54}
+  29: {name: sphere_029, kind: sphere, material: HDPE, grade: A, mass_kg: 1.074, market_value: 0.64}
+  30: {name: box_030, kind: box, material: cardboard, grade: A, mass_kg: 4.978, market_value: 0.70}
+  31: {name: dumbbell_031, kind: dumbbell, material: e_waste, grade: A, mass_kg: 0.569, market_value: 1.82}
+  32: {name: dumbbell_032, kind: dumbbell, material: e_waste, grade: B, mass_kg: 3.097, market_value: 7.93}
+  33: {name: capsule_033, kind: capsule, material: PET, grade: B, mass_kg: 0.685, market_value: 0.25}
+  34: {name: l_block_034, kind: l_block, material: aluminium, grade: A, mass_kg: 1.786, market_value: 2.32}
+  35: {name: cylinder_035, kind: cylinder, material: PET, grade: B, mass_kg: 2.678, market_value: 0.96}
+  36: {name: sphere_036, kind: sphere, material: PP, grade: A, mass_kg: 1.041, market_value: 0.36}
+  37: {name: cone_037, kind: cone, material: HDPE, grade: C, mass_kg: 1.707, market_value: 0.56}
+  38: {name: cylinder_038, kind: cylinder, material: PET, grade: B, mass_kg: 1.580, market_value: 0.57}
+  39: {name: capsule_039, kind: capsule, material: PET, grade: A, mass_kg: 4.555, market_value: 2.05}
+  40: {name: box_040, kind: box, material: cardboard, grade: B, mass_kg: 1.531, market_value: 0.17}
+  41: {name: dumbbell_041, kind: dumbbell, material: e_waste, grade: A, mass_kg: 2.864, market_value: 9.16}
+  42: {name: l_block_042, kind: l_block, material: aluminium, grade: C, mass_kg: 4.525, market_value: 3.24}
+  43: {name: capsule_043, kind: capsule, material: PP, grade: A, mass_kg: 4.877, market_value: 1.71}
+  44: {name: sphere_044, kind: sphere, material: PP, grade: A, mass_kg: 1.132, market_value: 0.40}
+  45: {name: t_block_045, kind: t_block, material: steel, grade: B, mass_kg: 1.554, market_value: 0.35}
+  46: {name: cylinder_046, kind: cylinder, material: aluminium, grade: B, mass_kg: 1.943, market_value: 2.02}
+  47: {name: capsule_047, kind: capsule, material: PET, grade: B, mass_kg: 3.935, market_value: 1.42}
+  48: {name: l_block_048, kind: l_block, material: aluminium, grade: A, mass_kg: 1.139, market_value: 1.48}
+  49: {name: cone_049, kind: cone, material: PP, grade: A, mass_kg: 4.926, market_value: 1.72}
+  50: {name: cylinder_050, kind: cylinder, material: PET, grade: B, mass_kg: 4.650, market_value: 1.67}
+  51: {name: capsule_051, kind: capsule, material: PP, grade: C, mass_kg: 4.286, market_value: 0.83}
+  52: {name: cone_052, kind: cone, material: PP, grade: C, mass_kg: 1.202, market_value: 0.23}
+  53: {name: t_block_053, kind: t_block, material: aluminium, grade: B, mass_kg: 2.320, market_value: 2.41}
+  54: {name: l_block_054, kind: l_block, material: aluminium, grade: B, mass_kg: 0.699, market_value: 0.73}
+  55: {name: l_block_055, kind: l_block, material: aluminium, grade: C, mass_kg: 4.924, market_value: 3.52}
+  56: {name: cylinder_056, kind: cylinder, material: aluminium, grade: A, mass_kg: 2.178, market_value: 2.83}
+  57: {name: sphere_057, kind: sphere, material: HDPE, grade: A, mass_kg: 0.801, market_value: 0.48}
+  58: {name: t_block_058, kind: t_block, material: steel, grade: A, mass_kg: 0.927, market_value: 0.26}
+  59: {name: dumbbell_059, kind: dumbbell, material: copper, grade: A, mass_kg: 3.681, market_value: 25.03}
+  60: {name: t_block_060, kind: t_block, material: steel, grade: A, mass_kg: 3.297, market_value: 0.92}
+  61: {name: dumbbell_061, kind: dumbbell, material: e_waste, grade: B, mass_kg: 2.839, market_value: 7.27}
+  62: {name: sphere_062, kind: sphere, material: PP, grade: C, mass_kg: 2.250, market_value: 0.43}
+  63: {name: l_block_063, kind: l_block, material: steel, grade: B, mass_kg: 4.327, market_value: 0.97}
+  64: {name: t_block_064, kind: t_block, material: aluminium, grade: A, mass_kg: 3.753, market_value: 4.88}
+  65: {name: capsule_065, kind: capsule, material: PP, grade: A, mass_kg: 4.051, market_value: 1.42}
+  66: {name: sphere_066, kind: sphere, material: PP, grade: A, mass_kg: 4.563, market_value: 1.60}
+  67: {name: box_067, kind: box, material: cardboard, grade: C, mass_kg: 2.437, market_value: 0.19}
+  68: {name: l_block_068, kind: l_block, material: aluminium, grade: A, mass_kg: 2.835, market_value: 3.69}
+  69: {name: l_block_069, kind: l_block, material: aluminium, grade: B, mass_kg: 3.220, market_value: 3.35}
+  70: {name: capsule_070, kind: capsule, material: PET, grade: A, mass_kg: 3.904, market_value: 1.76}
+  71: {name: sphere_071, kind: sphere, material: HDPE, grade: B, mass_kg: 1.070, market_value: 0.51}
+  72: {name: cone_072, kind: cone, material: PP, grade: B, mass_kg: 2.164, market_value: 0.61}
+  73: {name: capsule_073, kind: capsule, material: PET, grade: C, mass_kg: 4.296, market_value: 1.06}
+  74: {name: cylinder_074, kind: cylinder, material: PET, grade: A, mass_kg: 0.624, market_value: 0.28}
+  75: {name: l_block_075, kind: l_block, material: aluminium, grade: C, mass_kg: 1.019, market_value: 0.73}
+  76: {name: sphere_076, kind: sphere, material: PP, grade: B, mass_kg: 2.829, market_value: 0.79}
+  77: {name: dumbbell_077, kind: dumbbell, material: copper, grade: C, mass_kg: 1.611, market_value: 6.03}
+  78: {name: dumbbell_078, kind: dumbbell, material: e_waste, grade: B, mass_kg: 1.155, market_value: 2.96}
+  79: {name: capsule_079, kind: capsule, material: PP, grade: A, mass_kg: 2.912, market_value: 1.02}
+  80: {name: capsule_080, kind: capsule, material: PET, grade: B, mass_kg: 3.336, market_value: 1.20}
+  81: {name: dumbbell_081, kind: dumbbell, material: e_waste, grade: B, mass_kg: 2.034, market_value: 5.21}
+  82: {name: l_block_082, kind: l_block, material: steel, grade: B, mass_kg: 1.205, market_value: 0.27}
+  83: {name: cylinder_083, kind: cylinder, material: aluminium, grade: C, mass_kg: 1.600, market_value: 1.14}
+  84: {name: cone_084, kind: cone, material: PP, grade: A, mass_kg: 3.628, market_value: 1.27}
+  85: {name: sphere_085, kind: sphere, material: HDPE, grade: B, mass_kg: 0.894, market_value: 0.43}
+  86: {name: dumbbell_086, kind: dumbbell, material: e_waste, grade: C, mass_kg: 1.487, market_value: 2.62}
+  87: {name: dumbbell_087, kind: dumbbell, material: copper, grade: B, mass_kg: 4.112, market_value: 22.37}
+  88: {name: cone_088, kind: cone, material: PP, grade: B, mass_kg: 3.207, market_value: 0.90}
+  89: {name: t_block_089, kind: t_block, material: steel, grade: A, mass_kg: 3.778, market_value: 1.06}
+  90: {name: capsule_090, kind: capsule, material: PET, grade: B, mass_kg: 1.036, market_value: 0.37}
+  91: {name: t_block_091, kind: t_block, material: aluminium, grade: B, mass_kg: 3.531, market_value: 3.67}
+  92: {name: cone_092, kind: cone, material: HDPE, grade: C, mass_kg: 2.859, market_value: 0.94}
+  93: {name: sphere_093, kind: sphere, material: PP, grade: B, mass_kg: 1.746, market_value: 0.49}
+  94: {name: cone_094, kind: cone, material: HDPE, grade: A, mass_kg: 2.838, market_value: 1.70}
+  95: {name: dumbbell_095, kind: dumbbell, material: e_waste, grade: A, mass_kg: 4.821, market_value: 15.43}
+  96: {name: box_096, kind: box, material: cardboard, grade: C, mass_kg: 3.362, market_value: 0.26}
+  97: {name: cone_097, kind: cone, material: PP, grade: B, mass_kg: 1.935, market_value: 0.54}
+  98: {name: l_block_098, kind: l_block, material: steel, grade: B, mass_kg: 3.874, market_value: 0.87}
+  99: {name: box_099, kind: box, material: cardboard, grade: B, mass_kg: 4.944, market_value: 0.55}
+  100: {name: dumbbell_100, kind: dumbbell, material: e_waste, grade: C, mass_kg: 1.257, market_value: 2.21}

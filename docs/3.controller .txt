@@ -1,0 +1,22 @@
+controller blue print:
+
+1. the object coordinated should be given by the first camera 
+2.it can choose any one of the object as of now it doesnt mattert 
+3. one prblem it can coime is the robto may not be able to find the centre of amss fo the object 
+if you can dinf pick the object bybcentre of mass or kee- the pressir of the pneumantic end effoctor so huigh suhc that it can easily lift up the object 
+4.each fo the fdetla robot should pick up 2 unique tyopes of trash 
+5.as of know the picking proriyt is gioven  based on the class value, this should be updtaed based on the market value \
+6.thn i wan to ad dfewe unique controls that is porpiry:
+that is form the the robot existing point except from the 0,0 this shioukld give high pority to the higest class and nearest class create a hieracy trre based on thsi and then try to pick iut up 
+7.• Motion Control: Guides the robot's end-effector or joints along a specified spatial trajectory.
+• Force Control: Regulates the specific physical pressure or torque applied to an object or surface.
+• Hybrid Motion-Force Control: Combines trajectory control in one plane with active force regulation in another (such as writing on a board).
+• Impedance Control: Manages the dynamic relationship between forces and movement, allowing safe human-robot interaction or virtual environment simulation
+
+in dont knwo  how will control the postion fo the ende ffctro suing this p[u control all of thse so create proper sytem function in oder control all these thing 
+and then based on whyat sio ont he input side contriol the outp[it ]
+8.each robot only shoudl pick 2 of classes that two based on the priory oder 
+9.the iobject location tracking algortihm should gues the location of the object into a boundry 
+that si the the didtance bw the camera dn the rtobot covcerage should be minimal such that there is no major chnage in the location of the chosen object 
+10.then basiclaly reduce the error oif reacvhing the location of the object using the controller that is the main thing as fat as po0ssblke the picking shoudl take place 
+11.main.py should run the complete controller all the robt shoul start segregating th ibject in the cionveyor belt 

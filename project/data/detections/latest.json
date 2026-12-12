@@ -1,0 +1,166 @@
+{
+ "1": {
+  "camera": 1,
+  "frame": 154,
+  "sim_time": 30.8833,
+  "belt_speed": 0.5,
+  "detections": [
+   {
+    "camera": 1,
+    "frame": 154,
+    "sim_time": 30.883333333333333,
+    "instance": "Obj_0022",
+    "object_id": 86,
+    "name": "dumbbell_086",
+    "kind": "dumbbell",
+    "bbox_xyxy": [
+     1618,
+     935,
+     1919,
+     1125
+    ],
+    "centroid_px": [
+     1760.4,
+     1023.0
+    ],
+    "pixel_area": 22251,
+    "camera_xyz": [
+     0.9555,
+     0.3617,
+     1.5626
+    ],
+    "world_xyz": [
+     7.3947,
+     -0.3617,
+     0.9771
+    ],
+    "depth_m": 1.5626,
+    "height_above_belt_m": 0.1271,
+    "yaw_deg": 159.4,
+    "size_m": [
+     0.358,
+     0.227
+    ],
+    "fully_visible": false,
+    "occluded_by": []
+   },
+   {
+    "camera": 1,
+    "frame": 154,
+    "sim_time": 30.883333333333333,
+    "instance": "Obj_0024",
+    "object_id": 59,
+    "name": "dumbbell_059",
+    "kind": "dumbbell",
+    "bbox_xyxy": [
+     668,
+     416,
+     1170,
+     900
+    ],
+    "centroid_px": [
+     914.5,
+     655.6
+    ],
+    "pixel_area": 96042,
+    "camera_xyz": [
+     -0.0495,
+     -0.0701,
+     1.4258
+    ],
+    "world_xyz": [
+     6.3896,
+     0.0701,
+     1.1139
+    ],
+    "depth_m": 1.4258,
+    "height_above_belt_m": 0.2639,
+    "yaw_deg": 136.8,
+    "size_m": [
+     0.544,
+     0.525
+    ],
+    "fully_visible": true,
+    "occluded_by": []
+   },
+   {
+    "camera": 1,
+    "frame": 154,
+    "sim_time": 30.883333333333333,
+    "instance": "Obj_0025",
+    "object_id": 95,
+    "name": "dumbbell_095",
+    "kind": "dumbbell",
+    "bbox_xyxy": [
+     140,
+     401,
+     541,
+     547
+    ],
+    "centroid_px": [
+     324.2,
+     468.1
+    ],
+    "pixel_area": 27599,
+    "camera_xyz": [
+     -0.7571,
+     -0.2999,
+     1.5588
+    ],
+    "world_xyz": [
+     5.6821,
+     0.2999,
+     0.9809
+    ],
+    "depth_m": 1.5588,
+    "height_above_belt_m": 0.1309,
+    "yaw_deg": 6.6,
+    "size_m": [
+     0.476,
+     0.174
+    ],
+    "fully_visible": true,
+    "occluded_by": []
+   },
+   {
+    "camera": 1,
+    "frame": 154,
+    "sim_time": 30.883333333333333,
+    "instance": "Obj_0027",
+    "object_id": 54,
+    "name": "l_block_054",
+    "kind": "l_block",
+    "bbox_xyxy": [
+     0,
+     601,
+     279,
+     1037
+    ],
+    "centroid_px": [
+     68.7,
+     786.0
+    ],
+    "pixel_area": 71279,
+    "camera_xyz": [
+     -1.0152,
+     0.0752,
+     1.4912
+    ],
+    "world_xyz": [
+     5.4239,
+     -0.0752,
+     1.0486
+    ],
+    "depth_m": 1.4912,
+    "height_above_belt_m": 0.1986,
+    "yaw_deg": 80.1,
+    "size_m": [
+     0.319,
+     0.497
+    ],
+    "fully_visible": false,
+    "occluded_by": []
+   }
+  ]
+ }
+}

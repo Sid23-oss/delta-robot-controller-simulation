@@ -1,0 +1,6 @@
+accepted,belt_speed,cycle_s,grasp_err_mm,in_bin,label,mass_kg,object,object_id,reason,success,task_success
+True,0.0,1.734,0.004,True,static,0.77,t_block_058,58,placed,True,True
+True,0.0,1.437,0.003,True,static,2.548,cylinder_035,35,placed,True,True
+True,0.0,1.315,0.004,True,static,5.521,cylinder_028,28,placed,True,True
+True,0.0,1.79,0.003,True,static,4.347,capsule_047,47,placed,True,True
+True,0.0,1.727,0.002,True,static,1.227,t_block_045,45,placed,True,True

@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick Controller Viva Guide</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#1d2330;--mute:#5d6676;--line:#e2e4ea;--acc:#1f5eff;--acc2:#0a8f5b;--warn:#c2410c;--code:#f1f3f8;--hl:#fff6d6}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1a1f2a;--ink:#e8ebf2;--mute:#9aa4b6;--line:#2c3342;--acc:#6b95ff;--acc2:#3fcf8e;--warn:#fb923c;--code:#222938;--hl:#3a3315}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{display:grid;grid-template-columns:240px 1fr;max-width:1200px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:20px 14px;border-right:1px solid var(--line)}
+nav h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+nav a{display:block;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}
+nav a:hover{background:var(--code)}
+main{padding:24px 28px 80px;min-width:0}
+h1{font-size:30px;margin:0 0 6px}
+h2.s{font-size:23px;margin:46px 0 8px;padding-top:10px;border-top:2px solid var(--line)}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:8px 0}
+.lead{color:var(--mute);font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.eq{background:var(--code);border-left:4px solid var(--acc);border-radius:6px;padding:10px 14px;margin:10px 0;font:14.5px/1.7 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;overflow-x:auto}
+code{background:var(--code);padding:1px 6px;border-radius:4px;font:14px ui-monospace,Consolas,monospace}
+.say{background:var(--hl);border-radius:8px;padding:10px 14px;margin:12px 0;border-left:4px solid #e0b100}
+.say b:first-child{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0}
+.pipe div{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:8px;padding:10px;font-size:14px}
+.pipe div b{display:block;color:var(--acc);margin-bottom:2px}
+.pipe div:nth-child(2n){border-top-color:var(--acc2)}
+.pipe div:nth-child(2n) b{color:var(--acc2)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 2px}
+.lab label{display:flex;justify-content:space-between;font-size:13.5px;margin-top:6px}
+.lab input[type=range]{width:100%}
+.lab .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px 18px}
+canvas{width:100%;height:260px;background:var(--card);border:1px solid var(--line);border-radius:8px;display:block;margin-top:8px}
+.leg span{display:inline-block;margin-right:14px;font-size:13.5px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;font-size:14px;cursor:pointer;margin:6px 6px 0 0}
+button.alt{background:var(--code);color:var(--ink);border:1px solid var(--line)}
+input[type=number]{width:90px;padding:4px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
+.met td:first-child{font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--code);color:var(--mute);margin-left:6px}
+@media(max-width:820px){.wrap{display:block}nav{position:static;height:auto;border:0;border-bottom:1px solid var(--line)}main{padding:16px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+<h2>Contents</h2>
+<a href="#s0">0. How to use this</a>
+<a href="#s1">1. Big picture</a>
+<a href="#s2">2. Control basics</a>
+<a href="#s3">3. Why PD is not enough</a>
+<a href="#s4">4. Kinematics</a>
+<a href="#s5">5. Dynamics</a>
+<a href="#s6">6. Computed torque</a>
+<a href="#s7">7. Sliding mode</a>
+<a href="#s8">8. Terminal + fast terminal</a>
+<a href="#s9">9. Super-twisting</a>
+<a href="#s10">10. Chattering</a>
+<a href="#s11">11. Observer</a>
+<a href="#s12">12. Gain design</a>
+<a href="#s13">13. Trajectory + task</a>
+<a href="#s14">14. Results</a>
+<a href="#lab">15. Live lab</a>
+<a href="#s16">16. Viva Q&amp;A</a>
+<a href="#s17">17. 2-minute speech</a>
+<a href="#s18">18. Cheat sheet</a>
+</nav>
+<main>
+
+<h1>Delta Robot Pick Controller: Viva Guide</h1>
+<p class="lead">FTSMC (fast terminal sliding mode control) with computed torque, super-twisting and a Kalman velocity observer. Built from your own code in <code>project/pick_controller</code>.</p>
+
+<h2 class="s" id="s0">0. How to use this</h2>
+<div class="card">
+<p><b>Order to study:</b> sections 1 to 3 (idea), 4 to 6 (model-based part), 7 to 10 (sliding mode part), 11 to 13 (design), then play with the <a href="#lab">Live lab</a>, then drill the <a href="#s16">Q&amp;A</a>.</p>
+<p>Yellow boxes marked <b>Say it:</b> are one-line answers you can speak to the professor. If you only memorise those plus the cheat sheet, you can survive the viva.</p>
+</div>
+
+<h2 class="s" id="s1">1. The big picture</h2>
+<p>A delta robot picks objects off a moving conveyor. The job is split into layers. Every layer removes one kind of error.</p>
+<div class="pipe">
+<div><b>1. Perception</b>Camera gives object pose + timestamp</div>
+<div><b>2. Task</b>State machine, predicts where the object will be at grasp time</div>
+<div><b>3. Trajectory</b>Smooth Cartesian path (min-jerk)</div>
+<div><b>4. Kinematics</b>IK and Jacobian: path becomes joint targets q_d, q̇_d, q̈_d</div>
+<div><b>5. Joint controller</b>FTSMC computes motor torque τ</div>
+<div><b>6. Plant</b>Motors + robot (PhysX), encoders return q, q̇ (noisy)</div>
+<div><b>7. Observer</b>Kalman filter cleans q̇</div>
+</div>
+<div class="say"><b>Say it:</b> "The system is a layered pick controller. The task layer decides where and when to grasp, the trajectory layer makes a smooth path, inverse kinematics converts it to joint references, and a model-based fast terminal sliding mode controller computes motor torque at 1 kHz, with a Kalman observer cleaning the velocity."</div>
+<p><b>What is being controlled?</b> Three motor angles q = (q1, q2, q3). The input is motor torque τ (N·m). The output is the gripper position p. The controller must make q follow a reference q_d(t) precisely, even when there are payload changes, friction and sensor noise.</p>
+
+<h2 class="s" id="s2">2. Control basics you must know</h2>
+<table>
+<tr><th>Term</th><th>Meaning here</th></tr>
+<tr><td>Plant</td><td>The thing being controlled: the delta robot, with torque in and angle out.</td></tr>
+<tr><td>Reference q_d</td><td>The angle we want, from the trajectory.</td></tr>
+<tr><td>Error e = q − q_d</td><td>How far we are from where we want to be.</td></tr>
+<tr><td>Feedback</td><td>Use the measured error to correct the input. Makes the system robust.</td></tr>
+<tr><td>Feedforward</td><td>Use the model and the reference to compute the input in advance. Fast and accurate if the model is good.</td></tr>
+<tr><td>Disturbance d</td><td>Anything unmodelled: friction, payload error, model mismatch.</td></tr>
+<tr><td>Robustness</td><td>Performance stays good when the model is wrong or disturbances act.</td></tr>
+<tr><td>Settling time</td><td>Time until the error stays inside a small band (here 1 mm).</td></tr>
+<tr><td>Chattering</td><td>High-frequency vibration of the control signal, typical for sliding mode.</td></tr>
+</table>
+<h3>The simplest controller: PD</h3>
+<div class="eq">τ = Kp·(q_d − q) + Kd·(q̇_d − q̇) + G(q)</div>
+<p>Spring (Kp) plus damper (Kd) plus gravity compensation. In your project this is the <b>baseline</b> to compare against. Its gains come from a rule: same natural frequency as the FTSMC and critically damped.</p>
+<div class="eq">Kp = m_eff·α² = 1.189 × 38.28² = 1742      Kd = 2·m_eff·α = 91.0</div>
+
+<h2 class="s" id="s3">3. Why PD is not enough</h2>
+<p>With a robot, inertia changes with pose and there are coupling terms. A fixed Kp, Kd tuned at one pose is mediocre at another. A disturbance d (friction, extra payload) pushes the arm until the spring force balances it:</p>
+<div class="eq">steady-state error ≈ d / ωn²     (PD never removes it by itself)</div>
+<p>Your measured result: under 2.6 kg payload plus friction, PD ended with <b>0.62 mm</b> permanent error, while FTSMC ended at about 0.001 mm.</p>
+<div class="say"><b>Say it:</b> "PD is linear and fixed-gain. It cannot cancel the pose-dependent robot dynamics, and it has no integral action, so a constant disturbance leaves a steady-state error. That motivated model-based control plus sliding mode."</div>
+
+<h2 class="s" id="s4">4. Kinematics (geometry)</h2>
+<p>Geometry: motor radius R = 0.20 m, platform radius r = 0.08 m, upper arm L = 0.60 m, forearm l = 1.30 m, tool 0.25 m. Three arms at 90°, 210°, 330°.</p>
+<h3>Inverse kinematics: p → q</h3>
+<p>Each arm: the forearm has fixed length, so |P_i − E_i| = l. In the arm's own frame the elbow is at (L cosθ, 0, −L sinθ). Expand:</p>
+<div class="eq">a·cosθ + b·sinθ = rhs
+a = −2L·x0     b = 2L·z0     rhs = l² − L² − x0² − y0² − z0²
+θ = atan2(b, a) ± acos( rhs / √(a²+b²) )</div>
+<p>Two roots (elbow in or out): pick elbow out. If |rhs| &gt; √(a²+b²), the point is unreachable.</p>
+<h3>Jacobian: speed mapping</h3>
+<div class="eq">differentiate |P_i − E_i|² = l²   →   a_i · ṗ = b_i · θ̇_i
+a_i = P_i − E_i,   b_i = a_i · dE_i/dθ_i
+A ṗ = B θ̇   →   ṗ = J θ̇,   J = A⁻¹B</div>
+<h3>Acceleration</h3>
+<div class="eq">p̈ = J q̈ + J̇q̇     →     q̈_d = J⁻¹ ( p̈_d − J̇q̇ )</div>
+<h3>Singularities</h3>
+<table>
+<tr><th>Type</th><th>Condition</th><th>Meaning</th></tr>
+<tr><td>Parallel</td><td>det(A) → 0</td><td>Platform can move without the motors moving (loses control)</td></tr>
+<tr><td>Serial</td><td>b_i → 0</td><td>An arm is fully stretched or folded and loses a direction</td></tr>
+</table>
+<p>The task layer rejects targets near singularities (measure &lt; 0.08) or within 3° of joint limits.</p>
+<div class="say"><b>Say it:</b> "IK comes from the fixed forearm length, which reduces to a·cosθ + b·sinθ = rhs for each arm. Differentiating the same constraint gives the Jacobian J = A⁻¹B, and differentiating again gives the acceleration reference with the J̇q̇ term."</div>
+
+<h2 class="s" id="s5">5. Dynamics (the robot's equation of motion)</h2>
+<div class="eq">τ = M(q)·q̈ + C(q,q̇)·q̇ + G(q)</div>
+<ul>
+<li><b>M</b>: inertia matrix (how hard it is to accelerate).</li>
+<li><b>C q̇</b>: Coriolis and centrifugal forces (velocity coupling).</li>
+<li><b>G</b>: gravity torque.</li>
+</ul>
+<h3>Reduced delta model</h3>
+<div class="eq">I_b = I_cm + m_a·d_c² + m_elbow·L² = 0.06 + 0.18 + 0.216 = 0.456 kg·m²   (per arm)
+m_n = platform + tool + 3·(wrist + half forearm) = 1.0 + 0.5 + 3·(0.2+0.4) = 3.3 kg
+
+M    = I_b·I + m_n·JᵀJ
+C q̇ = m_n·Jᵀ·(J̇q̇)
+G    = −(m_a·d_c + m_elbow·L)·g·cos(q) + m_n·g·Jᵀz</div>
+<p>Idea: arms rotate, the platform only translates as a point mass (speed = J q̇). Its kinetic energy ½·m_n·|Jq̇|² gives the JᵀJ term.</p>
+<h3>Exact-rod correction</h3>
+<p>A forearm is a rod. A rod with end velocities vA, vB has kinetic energy m/6 (vA² + vA·vB + vB²), but the "half mass at each end" shortcut gives m/4 (vA² + vB²). The difference is −(m/12)|vB − vA|², so:</p>
+<div class="eq">ΔM = −(m_f/6)·Σ D_iᵀD_i,   D_i = J − (dE_i/dq_i)·e_iᵀ</div>
+<table>
+<tr><th>Model</th><th>Torque error vs simulator</th></tr>
+<tr><td>Lumped masses</td><td>9 to 11 %</td></tr>
+<tr><td>With exact-rod correction</td><td><b>0.4 %</b></td></tr>
+</table>
+<div class="say"><b>Say it:</b> "I used a reduced rigid-body model, M = I_b·I + m_n·JᵀJ, and corrected for the forearms being uniform rods instead of lumped masses. That reduced the torque mismatch against the simulator from about 10 percent to 0.4 percent."</div>
+
+<h2 class="s" id="s6">6. Computed torque (feedback linearisation)</h2>
+<p>Idea: if you know the dynamics, you can cancel them. Choose the torque as:</p>
+<div class="eq">τ = M̂(q)·u + Ĉq̇ + Ĝ(q)</div>
+<p>Substitute into the plant (τ = M q̈ + Cq̇ + G). If the model is perfect, M q̈ = M u, so:</p>
+<div class="eq">q̈ = u + d          (d = model mismatch / inertia)</div>
+<p>The complicated nonlinear 3-joint robot becomes three simple <b>double integrators</b>. Now you only need to design u, a simple problem. This is why FTSMC here is "easy": the hard physics is already cancelled.</p>
+<div class="say"><b>Say it:</b> "Computed torque cancels the nonlinear dynamics so each joint behaves like q-double-dot equals u plus a small disturbance. Then I design u with sliding mode to reject whatever the model missed."</div>
+
+<h2 class="s" id="s7">7. Sliding mode control (SMC), from scratch</h2>
+<p>For a double integrator, define a <b>sliding variable</b> s that combines error and error rate:</p>
+<div class="eq">s = ė + λ·e</div>
+<p>If you force s = 0, then ė = −λe, so the error decays exponentially. The control job becomes: <b>get s to zero and keep it there.</b> That is a first-order problem: ṡ = (something) + disturbance.</p>
+<p>Classic SMC: ṡ = −K·sgn(s). If K is bigger than the disturbance bound, s reaches 0 and stays. Two phases:</p>
+<ul>
+<li><b>Reaching phase:</b> s ≠ 0, the system is driven toward the surface.</li>
+<li><b>Sliding phase:</b> s = 0, the dynamics are those of the surface only (insensitive to the matched disturbance).</li>
+</ul>
+<p>The problem: sgn(s) switches infinitely fast, so the real control signal buzzes. That is <b>chattering</b> (section 10).</p>
+<div class="say"><b>Say it:</b> "Sliding mode forces a chosen combination of error and error rate to zero, so the system behaves like a first-order system on the surface and is insensitive to matched disturbances. The price is chattering from the discontinuous sign function."</div>
+
+<h2 class="s" id="s8">8. Terminal and fast terminal sliding surface</h2>
+<h3>Why not the linear surface?</h3>
+<p>s = ė + λe gives ė = −λe, which decays like e^(−λt). It gets small, but never reaches zero in finite time.</p>
+<h3>Terminal surface</h3>
+<div class="eq">s = ė + β·|e|^γ·sgn(e),    0 &lt; γ &lt; 1   →   ė = −β|e|^γ  reaches 0 in finite time</div>
+<p>But near large errors it is slow, because |e|^γ is small compared to |e| when e is large.</p>
+<h3>Fast terminal (what you use)</h3>
+<div class="eq">s = ė + α·e + β·|e|^γ·sgn(e)         γ = 0.6
+on s = 0:   ė = −α·e − β·|e|^γ·sgn(e)</div>
+<ul>
+<li>Large |e|: the linear term αe dominates, so convergence is fast.</li>
+<li>Small |e|: the fractional term β|e|^γ dominates (|e|^0.6 is much bigger than |e| near 0), so it is fast and finite-time.</li>
+<li>They cross at e_c where α·e_c = β·e_c^γ, so β = α·e_c^(1−γ). You chose e_c = 0.002 rad.</li>
+</ul>
+<h3>Derivation of the settling time T_s</h3>
+<div class="eq">let z = e^(1−γ)            (e &gt; 0)
+ż = (1−γ)·e^(−γ)·ė = −(1−γ)·(α·z + β)
+dz / (α·z + β) = −(1−γ) dt
+(1/α)·ln( (α·z0 + β) / β ) = (1−γ)·T
+
+T_s = ln( (α·|e0|^(1−γ) + β) / β ) / ( α·(1−γ) )</div>
+<h3>Check with your numbers</h3>
+<div class="eq">α = 38.281, β = 3.187, γ = 0.6, e0 = 0.05 rad
+e0^0.4 = 0.3016        α·0.3016 = 11.546
+(11.546 + 3.187) / 3.187 = 4.623       ln(4.623) = 1.531
+α·(1−γ) = 15.31        T_s = 1.531 / 15.31 = 0.100 s  ✓</div>
+<div class="say"><b>Say it:</b> "The fast terminal surface adds a linear term for speed far from zero and a fractional-power term for finite-time convergence near zero. Integrating e-dot = −αe − β|e|^γ gives a closed-form settling time T_s, which I use to design alpha and beta from a settling-time target."</div>
+
+<h2 class="s" id="s9">9. Super-twisting reaching law</h2>
+<p>We still need to make s reach 0 despite the disturbance, but without the harsh sgn(s) in the torque. Super-twisting is a <b>second-order sliding mode</b>: the discontinuity moves into the derivative of the control, so the torque itself is continuous.</p>
+<h3>Derivation</h3>
+<p>Differentiate s and use the computed-torque result q̈ = u + d:</p>
+<div class="eq">ṡ = ë − q̈_d + α·ė + β·γ·|e|^(γ−1)·ė
+  = (u + d) − q̈_d + α·ė + β·γ·|e|^(γ−1)·ė</div>
+<p>Choose u to cancel everything known:</p>
+<div class="eq">u = q̈_d − α·ė − β·γ·(|e|+ε)^(γ−1)·ė − k1·√|s|·sgn(s) + v
+v̇ = −k2·sgn(s)</div>
+<p>Then the closed loop is exactly:</p>
+<div class="eq">ṡ = −k1·√|s|·sgn(s) + v + d
+v̇ = −k2·sgn(s)</div>
+<p>This is Levant's super-twisting algorithm. For a bounded disturbance rate |ḋ| ≤ L, s reaches 0 in finite time if:</p>
+<div class="eq">k1 = 1.5·√L        k2 = 1.1·L</div>
+<p><b>Key insight:</b> v is an integrator. It converges to −d, so it learns the disturbance. That is how the controller removes steady-state error, like an integral action but with finite-time convergence.</p>
+<p><b>ε</b> = 1e-4 avoids dividing by zero in |e|^(γ−1) when e = 0 (the "terminal singularity").</p>
+<div class="say"><b>Say it:</b> "Super-twisting makes the sliding variable obey s-dot = −k1 sqrt|s| sgn(s) + v + d, with v-dot = −k2 sgn(s). The integrator v converges to minus the disturbance, so the error goes to zero in finite time and the torque stays continuous. Gains come from Levant's rule using the measured disturbance rate bound L."</div>
+
+<h2 class="s" id="s10">10. Chattering and how you fixed it</h2>
+<p>Your tuning log is a story of finding the true cause of chattering. This is great viva material.</p>
+<table>
+<tr><th>Round</th><th>What was tried</th><th>What happened</th><th>Diagnosis</th></tr>
+<tr><td>A</td><td>Exact sgn(s), 120 Hz low-pass velocity</td><td>Lowering k2 killed accuracy before chatter passed</td><td>Chatter is noise through √|s| (infinite gain at 0), not switching. Also a step test is broadband, so judge chatter after settling.</td></tr>
+<tr><td>B</td><td>Boundary layer φ from noise</td><td>Steps pass; trajectory HF stuck at ~3 N·m</td><td>Experiment: turn sensor noise off → HF drops 92 %. It is velocity noise through the derivative term (gain ≈175 N·m·s/rad vs PD Kd 91).</td></tr>
+<tr><td>B+</td><td>60 Hz low-pass</td><td>Chatter fixed, tracking error doubled</td><td>Filter lag hurts accuracy.</td></tr>
+<tr><td>B++</td><td><b>Kalman observer</b></td><td>HF 0.86 N·m, error 0.177 → 0.049 mm RMS</td><td>Model-based estimate: little noise, almost no lag.</td></tr>
+<tr><td>C</td><td>φ = 3σ of s (very thin)</td><td>HF 9 N·m, chatter back</td><td>A sampled super-twisting holds s only to about (k1²+k2)h² (Levant).</td></tr>
+<tr><td>D</td><td>φ = max(3σ, 10(k1²+k2)h²) = 0.018</td><td>All checks pass first iteration</td><td>Final.</td></tr>
+</table>
+<h3>Boundary layer</h3>
+<div class="eq">sgn(s)  →  sat(s/φ) = clip(s/φ, −1, 1)</div>
+<p>Outside |s| &gt; φ the law is unchanged. Inside, the gain is finite, so noise is not amplified without bound. The price: a tiny residual error of order φ, which the integrator v removes.</p>
+<h3>Other protections in the code</h3>
+<ul>
+<li><b>Anti-windup:</b> v is clamped to v_max, and frozen when the torque is saturated and v would push further into saturation.</li>
+<li><b>Torque clip:</b> ±300 N·m per joint.</li>
+</ul>
+<div class="say"><b>Say it:</b> "Chattering came mainly from velocity noise through the derivative terms, not from the switching itself. I fixed it with a model-based Kalman velocity observer and a boundary layer sized as the larger of the noise floor and the sampling-limited accuracy of the super-twisting loop."</div>
+
+<h2 class="s" id="s11">11. Velocity observer (Kalman filter)</h2>
+<p>The sensor gives q from a 20-bit encoder (resolution 2π/2²⁰ = 5.99×10⁻⁶ rad) and a noisy velocity (σ = 0.01 rad/s). Differentiating that directly is bad. The observer fuses measurements with the model.</p>
+<h3>State per joint: x = [q, q̇, d]</h3>
+<div class="eq">predict:  q  ← q + q̇·dt + (a + d)·dt²/2
+          q̇ ← q̇ + (a + d)·dt
+          d  ← d + w                 (random walk, σ_w = L·dt)
+          a = M⁻¹(τ − Cq̇ − G)        (model acceleration from the last torque)
+correct:  x ← x + K·( [q_meas, q̇_meas] − H·x )</div>
+<p>K is the steady-state Kalman gain, found by iterating the Riccati equation offline (the code loops until it converges).</p>
+<p><b>Why it works:</b> the model predicts acceleration to 0.4 %, so the filter follows fast motion with no lag; the measurements correct the slow drift; the d-state absorbs payload and friction error.</p>
+<p>The disturbance rate L in the observer is the same L used for k1, k2, so the estimator and controller share the same assumption.</p>
+<div class="say"><b>Say it:</b> "A three-state Kalman observer per joint estimates position, velocity and an unmodelled-acceleration disturbance. It uses the dynamic model for prediction, so unlike a low-pass filter it adds almost no lag."</div>
+
+<h2 class="s" id="s12">12. Gain design: step by step with real numbers</h2>
+<table>
+<tr><th>#</th><th>What</th><th>Rule</th><th>Your result</th></tr>
+<tr><td>1</td><td>α, β</td><td>Solve T_s(α, β, γ, e0) = 0.1 s with β = α·e_c^(1−γ). T_s decreases with α, so bisect.</td><td>α = 38.28, β = 3.187 (γ = 0.6, e0 = 0.05, e_c = 0.002)</td></tr>
+<tr><td>2</td><td>Disturbance bound L</td><td>Run computed torque + sliding only (k1 = k2 = 0) on the <b>worst-case plant</b> (+30 % payload, friction, noise). Measure |ḋ|, take the 99.5th percentile.</td><td>L = 541.7 rad/s³ (max |d| ≈ 10.6 rad/s²)</td></tr>
+<tr><td>3</td><td>k1, k2</td><td>Levant: k1 = 1.5√L, k2 = 1.1L</td><td>k1 = 34.91, k2 = 595.9</td></tr>
+<tr><td>4</td><td>v_max</td><td>1.5 × max |d|</td><td>15.9 rad/s²</td></tr>
+<tr><td>5</td><td>φ</td><td>max(3σ_s, 10(k1²+k2)h²), h = 1 ms</td><td>max(0.0006, 0.01815) = 0.0181 rad/s</td></tr>
+<tr><td>6</td><td>PD baseline</td><td>Kp = m_eff α², Kd = 2 m_eff α</td><td>1742, 91.0</td></tr>
+<tr><td>7</td><td>Iterate</td><td>Run step and trajectory tests; if a check fails, change one gain by a stated rule and log why.</td><td>Passed in iteration 1 of round D</td></tr>
+</table>
+<p>Why the 99.5th percentile and not the max? The max (1200 rad/s³) comes from Coulomb-friction reversals, short spikes the super-twisting law handles as a brief reaching phase. Designing for them would make the gains far too high and cause chatter.</p>
+<p>The iteration rules in <code>tune.py</code>: if saturated, scale α, β by 0.8; if chattering, double φ (or lower k2); if not settling, raise k2 ×1.6 (the disturbance was underestimated).</p>
+<div class="say"><b>Say it:</b> "Gains are derived, not guessed. Alpha and beta from the settling-time formula, k1 and k2 from the disturbance rate I measured on a worst-case plant using Levant's rule, and the boundary layer from the noise floor and sampling limit. Then I verified in simulation and iterated with logged reasons."</div>
+
+<h2 class="s" id="s13">13. Trajectory and task layers</h2>
+<h3>Minimum-jerk quintic</h3>
+<div class="eq">p(s) = p0 + v0·T·s + c3·s³ + c4·s⁴ + c5·s⁵,   s = t/T
+d = p1 − p0 − v0·T,   dv = (v1 − v0)·T
+c3 = 10d − 4dv,   c4 = −15d + 7dv,   c5 = 6d − 3dv
+rest-to-rest:  v_peak = 1.875·D/T,   a_peak = 5.7735·D/T²</div>
+<p>Zero acceleration at both ends gives smooth starts and stops. Non-zero end velocity lets the cup match belt speed at the grasp. T is the shortest time within TCP limits (2.5 m/s, 25 m/s²) and joint-speed limit (12 rad/s).</p>
+<h3>Belt compensation</h3>
+<div class="eq">object position:  p(t) = pose + v_belt·(t − t_image)
+grasp time t_g: fixed-point iteration (descent time depends on where the object will be, which depends on t_g)</div>
+<p>TRACK ends above the object at belt velocity. DESCEND ends on the object at belt velocity. No relative motion at contact. Targets are rejected if out of reach, too fast for the workspace, or if belt speed ≥ 90 % of the TCP speed limit.</p>
+<h3>State machine</h3>
+<div class="eq">IDLE → TRACK → DESCEND → GRASP → LIFT → PLACE → HOME
+every state: a done-condition and a timeout (timeout → abort, go HOME)</div>
+<div class="say"><b>Say it:</b> "The planner predicts where the object will be at grasp time including camera latency, so the gripper arrives at the same velocity as the belt. Every state has a timeout and a recovery path."</div>
+
+<h2 class="s" id="s14">14. Your results</h2>
+<table class="met">
+<tr><th>Test</th><th>FTSMC</th><th>PD baseline</th></tr>
+<tr><td>50 mm step, nominal, time to 1 mm band</td><td>≈ 0.115 s</td><td>≈ 0.156 s</td></tr>
+<tr><td>50 mm step, robust (2.6 kg + friction)</td><td>≈ 0.121 s, final error 0.001 mm</td><td>≈ 0.24 s, final error 0.62 mm</td></tr>
+<tr><td>Trajectory RMS error, nominal</td><td>0.0039 mm</td><td>15.3 mm</td></tr>
+<tr><td>Trajectory RMS error, robust</td><td>0.0072 mm</td><td>29.3 mm</td></tr>
+<tr><td>Torque saturation</td><td>none (peak 100 N·m vs limit 300)</td><td>n/a</td></tr>
+<tr><td>Static picks, grasp error</td><td colspan="2">2 to 4 µm (5/5 placed)</td></tr>
+</table>
+<div class="card"><b>Be honest in the viva (this makes you look strong):</b>
+<ul>
+<li>The model parameters were read from the same asset the simulator uses, so the 0.4 % mismatch is optimistic. Real hardware would have larger mismatch. The robust test (payload and friction the controller was not told about) is the fairer number.</li>
+<li>The PD has no inertia feedforward, so the 15 to 29 mm trajectory error partly reflects that. A PD plus computed torque would be a tougher baseline.</li>
+<li>Reported error is measured on the true simulated state, not the noisy encoder.</li>
+</ul></div>
+
+<h2 class="s" id="lab">15. Live lab: see it yourself</h2>
+<p>A 1-joint version of the controller (after computed torque the joint is a double integrator <code>q̈ = u + d</code>). Start error 50 mm-equivalent (0.05 rad), disturbance <code>d = d0 + d1·sin(8t)</code>. Same noise sequence for all three controllers so the comparison is fair.</p>
+<div class="card lab">
+<div class="leg"><span><i style="background:#e0482f"></i>PD</span><span><i style="background:#d99a00"></i>Classic SMC (sgn)</span><span><i style="background:#1f9d62"></i>FTSMC + super-twisting</span></div>
+<div class="ctl">
+<div><label>α (fast term) <b id="vα"></b></label><input id="α" type="range" min="5" max="120" step="0.5" value="38.28"></div>
+<div><label>β <b id="vβ"></b></label><input id="β" type="range" min="0.2" max="12" step="0.05" value="3.187"></div>
+<div><label>γ <b id="vγ"></b></label><input id="γ" type="range" min="0.2" max="0.95" step="0.05" value="0.6"></div>
+<div><label>k1 <b id="vk1"></b></label><input id="k1" type="range" min="1" max="100" step="0.5" value="34.9"></div>
+<div><label>k2 <b id="vk2"></b></label><input id="k2" type="range" min="10" max="1500" step="5" value="596"></div>
+<div><label>φ boundary layer (rad/s) <b id="vφ"></b></label><input id="φ" type="range" min="0" max="0.1" step="0.001" value="0.018"></div>
+<div><label>Constant disturbance d0 (rad/s²) <b id="vd0"></b></label><input id="d0" type="range" min="0" max="12" step="0.5" value="6"></div>
+<div><label>Sine disturbance d1 (rad/s²) <b id="vd1"></b></label><input id="d1" type="range" min="0" max="8" step="0.5" value="4"></div>
+<div><label>Velocity noise σ (rad/s) <b id="vnz"></b></label><input id="nz" type="range" min="0" max="0.05" step="0.001" value="0.01"></div>
+<div><label>Classic SMC gain K (rad/s²) <b id="vK"></b></label><input id="K" type="range" min="5" max="60" step="1" value="15"></div>
+</div>
+<button id="reset" class="alt">Reset to your tuned values</button>
+<label style="display:inline;margin-left:10px;font-size:14px"><input type="checkbox" id="log" checked> log scale for error</label>
+<h3>Tracking error |e| (mm)</h3>
+<canvas id="c1" width="1000" height="260"></canvas>
+<h3>Control signal u (rad/s²), look for the buzzing</h3>
+<canvas id="c2" width="1000" height="260"></canvas>
+<table id="mt" class="met"><tr><th>Controller</th><th>Time to 0.1 mm</th><th>Final |e| (mm)</th><th>Control roughness</th></tr></table>
+<p style="font-size:14px;color:var(--mute)"><b>Things to try:</b> (1) Raise d0: PD's final error grows, FTSMC stays at zero. (2) Set φ = 0 and noise up: FTSMC's u gets rough. Raise φ and it calms. (3) Make k2 tiny: the integrator is too slow to learn the disturbance. (4) Lower K below d0 + d1: classic SMC loses the disturbance fight. (5) Set γ = 0.95: the finite-time effect disappears. (6) Raise α to see faster response.</p>
+</div>
+
+<div class="card lab">
+<h3>Gain designer: solve α, β from a settling-time target</h3>
+<p>Same bisection as <code>design_sliding_gains()</code>.</p>
+T_s target (s) <input id="gT" type="number" value="0.1" step="0.01"> &nbsp; e0 (rad) <input id="gE" type="number" value="0.05" step="0.01"> &nbsp; γ <input id="gG" type="number" value="0.6" step="0.05"> &nbsp; e_cross (rad) <input id="gC" type="number" value="0.002" step="0.001"><br>
+<button id="gB">Design</button><button id="gA" class="alt">Send to lab above</button>
+<div class="eq" id="gOut">Press Design.</div>
+<p>Also: Levant's rule. L (rad/s³) <input id="gL" type="number" value="541.7" step="10"> → <b id="gK"></b></p>
+</div>
+
+<h2 class="s" id="s16">16. Viva question bank (click to reveal answers)</h2>
+<h3>Basics</h3>
+<details><summary>1. What is the system you built, in one sentence?</summary><p>A model-based fast terminal sliding mode torque controller with a super-twisting reaching law and a Kalman velocity observer, driving a 3-DOF delta robot to pick objects off a moving conveyor, running at 1 kHz in simulation.</p></details>
+<details><summary>2. What is the input and the output of the controller?</summary><p>Input: reference joint trajectory (q_d, q̇_d, q̈_d) and measured q, estimated q̇. Output: motor torque τ (N·m) for each of the 3 joints, clipped to ±300.</p></details>
+<details><summary>3. Why torque control rather than position control?</summary><p>Torque control lets the controller handle the full dynamics (inertia, Coriolis, gravity) and gives the best tracking. Position control with built-in drives hides the dynamics and cannot do model-based feedforward. In your code the PhysX drive gains are set to zero so the effort is the only input.</p></details>
+<details><summary>4. What is feedforward vs feedback in your controller?</summary><p>Feedforward: M̂·q̈_d + Ĉq̇ + Ĝ, computed from the model and the reference. Feedback: the sliding terms (α, β, k1, k2) that react to the measured error. Feedforward does most of the work; feedback cleans the remainder.</p></details>
+<h3>Kinematics and dynamics</h3>
+<details><summary>5. How does inverse kinematics work for a delta robot?</summary><p>Each arm's forearm has fixed length, giving |P_i − E_i| = l. Expressed in the arm frame this becomes a·cosθ + b·sinθ = rhs, solved by θ = atan2(b,a) ± acos(rhs/√(a²+b²)). Choose the elbow-out root. No real solution means unreachable.</p></details>
+<details><summary>6. What is the Jacobian and where does it come from?</summary><p>J maps joint velocities to platform velocity. Differentiate the forearm-length constraint: a_i·ṗ = b_i·θ̇_i, so A ṗ = B θ̇ and J = A⁻¹B. It is also used for the dynamics (M = I_b I + m_n JᵀJ) and for converting Cartesian references to joint references.</p></details>
+<details><summary>7. What are singularities and how do you handle them?</summary><p>Parallel: det(A) → 0, the platform can move without the motors. Serial: b_i → 0, an arm is fully stretched or folded. The task layer computes singularity measures and rejects targets below 0.08 or within 3° of joint limits.</p></details>
+<details><summary>8. Why is J̇q̇ in the acceleration reference?</summary><p>Because p̈ = J q̈ + J̇ q̇. To get the joint acceleration reference q̈_d from a Cartesian acceleration you must subtract the J̇q̇ (centripetal) term. Leaving it out gives a wrong feedforward during fast moves.</p></details>
+<details><summary>9. What is in the dynamic model, and what did you approximate?</summary><p>Rotating upper arms with inertia I_b = 0.456 kg·m², a point-mass platform m_n = 3.3 kg that only translates, forearms as massless rods with lumped masses, then an exact-rod correction. Neglected: joint friction, motor dynamics, tool joint, flexibility. Verified against PhysX: 0.4 % torque mismatch.</p></details>
+<details><summary>10. Why did the exact-rod correction matter?</summary><p>Treating each forearm as half mass at each end gives kinetic energy m/4(vA²+vB²), but a uniform rod has m/6(vA²+vA·vB+vB²). The difference −(m/12)|vB−vA|² changes M. Model error fell from 9 to 11 % to 0.4 %, which makes the feedforward far more accurate and lowers the disturbance the sliding mode must fight.</p></details>
+<h3>Sliding mode</h3>
+<details><summary>11. What is a sliding surface?</summary><p>A function s(e, ė) = 0 chosen so that, once the state is on it, the error converges by design. Here s = ė + αe + β|e|^γ sgn(e).</p></details>
+<details><summary>12. Why sliding mode instead of just PID?</summary><p>SMC is robust to matched disturbances and parameter uncertainty by design, converges in finite time, and its behaviour on the surface does not depend on the plant parameters. PID is linear and cannot guarantee any of those for a nonlinear coupled robot.</p></details>
+<details><summary>13. Why a terminal (fractional power) term?</summary><p>A linear surface only converges exponentially, never exactly to zero. The |e|^γ term with 0 &lt; γ &lt; 1 makes the convergence finite-time. Near zero it also has a larger effective gain than the linear term.</p></details>
+<details><summary>14. Why "fast" terminal?</summary><p>A pure terminal term is slow when the error is large. Adding αe makes the large-error convergence exponential-fast. The two terms are equal at e_c = (β/α)^(1/(1−γ)).</p></details>
+<details><summary>15. Derive the settling time.</summary><p>On s = 0, ė = −αe − βe^γ. Let z = e^(1−γ). Then ż = −(1−γ)(αz+β). Integrate: T_s = ln((α·e0^(1−γ)+β)/β) / (α(1−γ)). With your gains and e0 = 0.05 it is 0.100 s.</p></details>
+<details><summary>16. What is the singularity problem of terminal SMC and your fix?</summary><p>The derivative of |e|^γ contains |e|^(γ−1), which goes to infinity at e = 0 when γ &lt; 1. I use (|e|+ε)^(γ−1) with ε = 1e-4 rad.</p></details>
+<details><summary>17. What is the reaching phase and sliding phase?</summary><p>Reaching: the state is off the surface and the reaching law drives s to 0. Sliding: s = 0 and the error follows the surface dynamics. Total time = reaching time + T_s. Measured settling: 0.115 s vs designed T_s = 0.100 s.</p></details>
+<details><summary>18. Why super-twisting?</summary><p>It is a second-order sliding mode: the sign function is inside the derivative of the control (v̇ = −k2 sgn s), so the torque is continuous, reducing chattering, while still giving finite-time convergence and rejecting disturbances with bounded derivative. It also needs no knowledge of ṡ.</p></details>
+<details><summary>19. How did you choose k1 and k2?</summary><p>Levant's rule: k1 = 1.5√L, k2 = 1.1L, where L bounds |ḋ|. I measured L = 541.7 rad/s³ (99.5th percentile) on the worst-case plant (+30 % payload, friction, noise), giving k1 = 34.91, k2 = 595.9.</p></details>
+<details><summary>20. Why the 99.5th percentile instead of the maximum?</summary><p>The maximum (about 1200 rad/s³) comes from Coulomb friction sign reversals, which are brief spikes. Designing gains for them makes the gains too large, increasing chatter and noise gain. The super-twisting loop handles these as a short transient.</p></details>
+<details><summary>21. What does the integrator v do physically?</summary><p>It converges to −d: it estimates and cancels the disturbance, so the steady-state error is zero. It is like integral action but finite-time. v_max and anti-windup stop it from over-integrating when the torque saturates.</p></details>
+<h3>Chattering and noise</h3>
+<details><summary>22. What is chattering and why does it matter?</summary><p>High-frequency oscillation of the control signal. On a real robot it wears gearboxes, excites flexible modes, heats motors and causes noise. Here it is measured as RMS of the torque above 50 Hz (limit 2 N·m) and as the fraction of torque power above 50 Hz (limit 5 %).</p></details>
+<details><summary>23. What caused chattering in your design?</summary><p>Mainly velocity noise through the derivative terms and through k1√|s| (infinite slope at s = 0), not switching. I proved it by turning sensor noise off: HF torque fell 92 %. Then a thin boundary layer let the sampled loop switch, so I added a discretisation floor.</p></details>
+<details><summary>24. How is the boundary layer sized?</summary><p>φ = max(3σ_s, 10(k1²+k2)h²). The first term is 3 standard deviations of the measured noise on s. The second is the accuracy a sampled super-twisting can hold (Levant), h = 1 ms. Result: 0.018 rad/s.</p></details>
+<details><summary>25. What is the trade-off of the boundary layer?</summary><p>Wider φ means less chatter but a slightly larger residual error and lower stiffness near the surface. The integrator v removes the residual. Outside the layer the control law is unchanged.</p></details>
+<details><summary>26. Why a Kalman observer rather than a low-pass filter?</summary><p>A 60 Hz low-pass removed chatter but doubled tracking error because of lag. The Kalman observer uses the model acceleration in the prediction, so it follows fast motion without lag and still rejects noise. Tracking error went from 0.177 to 0.049 mm RMS.</p></details>
+<details><summary>27. How is the Kalman gain computed?</summary><p>By iterating the discrete Riccati equation to the steady state with F, H, Q, R: Pp = F P Fᵀ + Q, K = Pp Hᵀ (H Pp Hᵀ + R)⁻¹, P = (I − K H) Pp. R uses the encoder quantisation σ_q = res/√12 and σ_qd = 0.01. Q is dominated by the disturbance random walk (L·dt)².</p></details>
+<h3>Stability, limits, practicalities</h3>
+<details><summary>28. How do you know it is stable?</summary><p>With exact cancellation, the loop reduces to the super-twisting system. Levant proved finite-time stability for k1 = 1.5√L, k2 = 1.1L (the stated condition) with |ḋ| ≤ L. After s = 0, the surface ė = −αe − β|e|^γ is globally finite-time stable. Strictly speaking this assumes an accurate model and a bounded disturbance rate; in the project I validated it empirically in simulation, not by a full Lyapunov proof for the sampled system.</p></details>
+<details><summary>29. What happens if the torque saturates?</summary><p>The torque is clipped to ±300 N·m and the integrator is frozen (conditional integration), so it does not wind up. Tuning rule: if saturation occurs, scale α, β by 0.8. In the tests peak torque was 100 N·m, no saturation.</p></details>
+<details><summary>30. What if the payload changes during the pick?</summary><p>After grasp, <code>set_model_payload()</code> tells the model the object's mass, so the feedforward is right. Even if it is 30 % off (robust test: model 2 kg, plant 2.6 kg), the super-twisting integrator absorbs the difference.</p></details>
+<details><summary>31. Why not use adaptive control or a neural net?</summary><p>The model is accurate (0.4 %), so adaptation is mostly needed for payload, which the integrator and the payload update already cover. Sliding mode gives finite-time guarantees and is simple to tune from measurable bounds. Adaptive or learning methods are a possible extension.</p></details>
+<details><summary>32. How would this change on real hardware?</summary><p>Model mismatch would be larger (friction, backlash, cable, inertia error), so L would be larger and k1, k2 higher. Delays and flexibility limit the usable gains. You would identify the dynamics parameters, add friction compensation, and re-measure L on the real robot. 1 kHz control and the encoder resolution are realistic.</p></details>
+<details><summary>33. How do you compare with PD fairly?</summary><p>I matched bandwidth (Kp = m_eff·α², critically damped) and used the same sensor chain and plant. Caveat: this PD has gravity compensation but no inertia feedforward, so a PD + computed-torque baseline would be tougher.</p></details>
+<details><summary>34. What are the weaknesses of your design?</summary><p>(a) Depends on an accurate model. (b) Gains tuned to simulation noise levels. (c) Single-robot, CPU physics. (d) The proof assumes a continuous system. (e) The reported accuracy (µm) is on the true state in simulation, so not a hardware claim.</p></details>
+<h3>Task level</h3>
+<details><summary>35. How do you pick from a moving belt?</summary><p>Predict the object position p(t) = pose + v_belt(t − t_image), including latency. Solve the grasp time t_g by fixed-point iteration, plan TRACK to hover at belt speed, DESCEND to the grasp point at belt speed, then GRASP, LIFT, PLACE, HOME.</p></details>
+<details><summary>36. Why minimum-jerk trajectories?</summary><p>They minimise ∫jerk², give zero velocity and acceleration at the ends, are smooth (no torque steps), and keep the demand inside the motor limits.</p></details>
+<details><summary>37. What can go wrong and how is it handled?</summary><p>Unreachable or singular target (rejected with reason), too-fast belt, gripper fails to attach (timeout abort), object dropped (abort), state timeouts. All lead to HOME.</p></details>
+
+<h2 class="s" id="s17">17. The 2-minute speech</h2>
+<div class="card">
+<p>"My project is a torque controller for a delta robot that picks objects off a moving conveyor. It has four layers.</p>
+<p>The task layer takes the object pose and timestamp from the camera, predicts where it will be when I grasp, and runs a state machine from track to descend, grasp, lift, place and home. The trajectory layer builds minimum-jerk quintic paths within speed and acceleration limits. Inverse kinematics and the Jacobian turn those into joint position, velocity and acceleration references.</p>
+<p>The core is the joint controller. I model the robot as M q-double-dot plus Coriolis plus gravity, with a reduced delta model and an exact-rod correction, which brought the torque mismatch to 0.4 percent. Computed torque cancels the dynamics, so each joint becomes a double integrator with a small disturbance.</p>
+<p>On top I use a fast terminal sliding mode: s equals e-dot plus alpha e plus beta times e to the gamma. The linear term gives speed far away, the fractional term gives finite-time convergence near zero, and I can compute the settling time in closed form, which I use to design alpha and beta. For the reaching law I use super-twisting, so the torque is continuous and the integrator learns the disturbance, which gives zero steady-state error. k1 and k2 come from Levant's rule with a disturbance bound I measured on a worst-case plant.</p>
+<p>Chattering came from velocity noise, so I added a Kalman observer and a boundary layer sized from the noise floor and the sampling limit.</p>
+<p>In simulation the robust trajectory error is 0.007 millimetre RMS versus 29 millimetres for a PD baseline, and the step settles in 0.12 seconds. The main limitation is that this is simulation with an accurate model; on hardware I would re-identify the dynamics and re-measure the disturbance bound."</p>
+</div>
+
+<h2 class="s" id="s18">18. Cheat sheet</h2>
+<div class="eq">Plant:           τ = M q̈ + C q̇ + G
+Computed torque: τ = M̂ u + Ĉq̇ + Ĝ    →   q̈ = u + d
+Error:           e = q − q_d
+Surface:         s = ė + α e + β |e|^γ sgn(e),  γ = 0.6
+Control:         u = q̈_d − α ė − β γ (|e|+ε)^(γ−1) ė − k1 √|s| sat(s/φ) + v
+Integrator:      v̇ = −k2 sat(s/φ),  |v| ≤ v_max
+Settling time:   T_s = ln((α|e0|^(1−γ)+β)/β) / (α(1−γ))
+Crossover:       β = α e_c^(1−γ)
+Levant:          k1 = 1.5√L,  k2 = 1.1L
+Boundary layer:  φ = max(3σ_s, 10(k1²+k2)h²)
+PD baseline:     Kp = m_eff α²,  Kd = 2 m_eff α</div>
+<table>
+<tr><th>Parameter</th><th>Value</th></tr>
+<tr><td>α, β, γ</td><td>38.281, 3.187, 0.6</td></tr>
+<tr><td>k1, k2</td><td>34.91, 595.9</td></tr>
+<tr><td>v_max, φ, ε</td><td>15.9 rad/s², 0.0181 rad/s, 1e-4 rad</td></tr>
+<tr><td>L</td><td>541.7 rad/s³</td></tr>
+<tr><td>Kp, Kd (PD)</td><td>1742, 91.0</td></tr>
+<tr><td>Rate / torque limit / speed limit</td><td>1 kHz / 300 N·m / 12 rad/s</td></tr>
+<tr><td>Encoder / velocity noise</td><td>20 bit / 0.01 rad/s</td></tr>
+<tr><td>Geometry R, r, L, l, tool</td><td>0.20, 0.08, 0.60, 1.30, 0.25 m</td></tr>
+</table>
+
+</main>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const ids=['α','β','γ','k1','k2','φ','d0','d1','nz','K'];
+const key={'α':'vα','β':'vβ','γ':'vγ','k1':'vk1','k2':'vk2','φ':'vφ','d0':'vd0','d1':'vd1','nz':'vnz','K':'vK'};
+const defaults={};ids.forEach(i=>defaults[i]=$(i).value);
+function val(i){return parseFloat($(i).value)}
+function showVals(){ids.forEach(i=>$(key[i]).textContent=val(i))}
+
+function rng(seed){let s=seed>>>0;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function randn(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const sgn=x=>x>0?1:x<0?-1:0;
+const sat=(s,p)=>p<=0?sgn(s):Math.max(-1,Math.min(1,s/p));
+
+const T=1.0,dt=0.001,N=Math.round(T/dt),E0=0.05;
+function run(kind){
+  const a=val('α'),b=val('β'),g=val('γ'),k1=val('k1'),k2=val('k2'),ph=val('φ');
+  const d0=val('d0'),d1=val('d1'),nz=val('nz'),K=val('K'),eps=1e-4,vmax=15.9;
+  const r=rng(12345);
+  let q=E0,qd=0,v=0;
+  const e=new Float32Array(N),u=new Float32Array(N);
+  for(let k=0;k<N;k++){
+    const t=k*dt, d=d0+d1*Math.sin(8*t);
+    const edm=qd+nz*randn(r);
+    const em=q;               // position measurement treated as accurate (20-bit encoder)
+    let uu;
+    if(kind==='pd'){uu=-a*a*em-2*a*edm}
+    else if(kind==='smc'){const s=edm+a*em;uu=-a*edm-K*sgn(s)}
+    else{
+      const s=edm+a*em+b*Math.pow(Math.abs(em),g)*sgn(em);
+      const sg=sat(s,ph);
+      uu=-a*edm-b*g*Math.pow(Math.abs(em)+eps,g-1)*edm-k1*Math.sqrt(Math.abs(s))*sg+v;
+      v+=-k2*sg*dt; v=Math.max(-vmax,Math.min(vmax,v));
+    }
+    qd+=(uu+d)*dt; q+=qd*dt;
+    e[k]=Math.abs(q)*1000; u[k]=uu;
+  }
+  return {e,u};
+}
+function metrics(res){
+  let ts=Infinity;
+  if(res.e[N-1]>0.1)ts=Infinity;else{ts=0;for(let k=N-1;k>=0;k--){if(res.e[k]>0.1){ts=(k+1)*dt;break}}}
+  let fe=0; const w=200;
+  for(let k=N-w;k<N;k++)fe+=res.e[k];fe/=w;
+  let rg=0;for(let k=N-300;k<N;k++)rg+=Math.abs(res.u[k]-res.u[k-1]);rg/=300;
+  return {ts,fe,rg};
+}
+function plot(cv,series,opts){
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);
+  const cs=getComputedStyle(document.body),ink=cs.color,line=getComputedStyle(document.documentElement).getPropertyValue('--line');
+  c.clearRect(0,0,W,H);
+  const L=48,R=10,Tp=10,B=24,w=W-L-R,h=H-Tp-B;
+  let tr=series.map(s=>Array.from(s.y).map(opts.tf));
+  let lo=opts.lo,hi=opts.hi;
+  if(lo===undefined){lo=Infinity;hi=-Infinity;tr.forEach(a=>a.forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v}))}
+  if(hi-lo<1e-9)hi=lo+1;
+  c.strokeStyle=line;c.fillStyle=ink;c.font='11px system-ui';c.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=Tp+h*i/4,val=hi-(hi-lo)*i/4;c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillText(opts.fmt(val),4,y+4)}
+  for(let i=0;i<=5;i++){const x=L+w*i/5;c.fillText((T*i/5).toFixed(1)+'s',x-8,H-6)}
+  series.forEach((s,si)=>{c.strokeStyle=s.color;c.lineWidth=1.6;c.beginPath();
+    tr[si].forEach((v,k)=>{const x=L+w*k/(N-1),y=Tp+h*(1-(v-lo)/(hi-lo));k?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});
+}
+const col={pd:'#e0482f',smc:'#d99a00',ft:'#1f9d62'};
+function update(){
+  showVals();
+  const rs={pd:run('pd'),smc:run('smc'),ft:run('ft')};
+  const lg=$('log').checked;
+  plot($('c1'),[{y:rs.pd.e,color:col.pd},{y:rs.smc.e,color:col.smc},{y:rs.ft.e,color:col.ft}],
+    lg?{tf:v=>Math.log10(Math.max(v,1e-5)),lo:-5,hi:2,fmt:v=>'1e'+Math.round(v)}:{tf:v=>v,lo:0,hi:50,fmt:v=>v.toFixed(0)});
+  const clip=60;
+  plot($('c2'),[{y:rs.pd.u,color:col.pd},{y:rs.smc.u,color:col.smc},{y:rs.ft.u,color:col.ft}],
+    {tf:v=>Math.max(-clip,Math.min(clip,v)),lo:-clip,hi:clip,fmt:v=>v.toFixed(0)});
+  let h='<tr><th>Controller</th><th>Time to stay under 0.1 mm</th><th>Final |e| (mm)</th><th>Control roughness (mean |Δu| per ms)</th></tr>';
+  [['PD','pd'],['Classic SMC','smc'],['FTSMC + super-twisting','ft']].forEach(([n,k])=>{
+    const m=metrics(rs[k]);
+    h+=`<tr><td style="color:${col[k]}">${n}</td><td>${isFinite(m.ts)?m.ts.toFixed(3)+' s':'never'}</td><td>${m.fe.toExponential(2)}</td><td>${m.rg.toFixed(3)}</td></tr>`});
+  $('mt').innerHTML=h;
+}
+ids.forEach(i=>$(i).addEventListener('input',update));
+$('log').addEventListener('change',update);
+$('reset').addEventListener('click',()=>{ids.forEach(i=>$(i).value=defaults[i]);update()});
+window.addEventListener('resize',update);
+
+// gain designer
+function ts(a,b,g,e0){return Math.log((a*Math.pow(Math.abs(e0),1-g)+b)/b)/(a*(1-g))}
+let last=null;
+$('gB').addEventListener('click',()=>{
+  const Tt=parseFloat($('gT').value),e0=parseFloat($('gE').value),g=parseFloat($('gG').value),ec=parseFloat($('gC').value);
+  const ratio=Math.pow(ec,1-g);let lo=1e-3,hi=1e5;
+  for(let i=0;i<200;i++){const m=Math.sqrt(lo*hi);if(ts(m,m*ratio,g,e0)>Tt)lo=m;else hi=m}
+  const a=hi,b=a*ratio;last={a,b,g};
+  $('gOut').textContent=`β = α · e_c^(1−γ) = α · ${ratio.toFixed(5)}\nsolve T_s(α) = ${Tt} s by bisection (T_s falls as α rises)\n\nα = ${a.toFixed(3)}\nβ = ${b.toFixed(4)}\ncheck: T_s = ${ts(a,b,g,e0).toFixed(4)} s`;
+});
+$('gA').addEventListener('click',()=>{if(!last)return;$('α').value=Math.min(120,last.a);$('β').value=Math.min(12,last.b);$('γ').value=last.g;update();location.hash='lab'});
+function lev(){const L=parseFloat($('gL').value);$('gK').textContent=`k1 = 1.5·√L = ${(1.5*Math.sqrt(L)).toFixed(2)},  k2 = 1.1·L = ${(1.1*L).toFixed(1)}`}
+$('gL').addEventListener('input',lev);lev();
+update();
+})();
+</script>
+</body>
+</html>

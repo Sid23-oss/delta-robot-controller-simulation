@@ -1,0 +1,124 @@
+[
+ {
+  "case": "no payload",
+  "payload_kg": 0.0,
+  "samples": 4732,
+  "duration_s": 4.73,
+  "tau_rms": [
+   32.4,
+   33.47,
+   25.47
+  ],
+  "peak_tau": [
+   104.4,
+   113.5,
+   61.9
+  ],
+  "peak_qdd": [
+   48.2,
+   53.4,
+   31.1
+  ],
+  "lumped_nrmse_raw": [
+   0.0908,
+   0.0904,
+   0.1069
+  ],
+  "lumped_max_err_raw_Nm": [
+   9.5,
+   11.02,
+   7.58
+  ],
+  "lumped_nrmse_10ms": [
+   0.0893,
+   0.0889,
+   0.105
+  ],
+  "lumped_max_err_10ms_Nm": [
+   8.22,
+   10.38,
+   7.02
+  ],
+  "exact_rod_nrmse_raw": [
+   0.0154,
+   0.0153,
+   0.0183
+  ],
+  "exact_rod_max_err_raw_Nm": [
+   3.21,
+   2.96,
+   1.99
+  ],
+  "exact_rod_nrmse_10ms": [
+   0.0038,
+   0.0033,
+   0.0035
+  ],
+  "exact_rod_max_err_10ms_Nm": [
+   0.69,
+   0.45,
+   0.44
+  ]
+ },
+ {
+  "case": "2 kg payload",
+  "payload_kg": 2.0,
+  "samples": 4352,
+  "duration_s": 4.35,
+  "tau_rms": [
+   49.03,
+   45.92,
+   55.6
+  ],
+  "peak_tau": [
+   163.7,
+   140.2,
+   139.2
+  ],
+  "peak_qdd": [
+   44.4,
+   41.7,
+   54.3
+  ],
+  "lumped_nrmse_raw": [
+   0.0729,
+   0.0628,
+   0.0576
+  ],
+  "lumped_max_err_raw_Nm": [
+   10.8,
+   8.79,
+   10.53
+  ],
+  "lumped_nrmse_10ms": [
+   0.0724,
+   0.0616,
+   0.0567
+  ],
+  "lumped_max_err_10ms_Nm": [
+   10.25,
+   7.2,
+   8.95
+  ],
+  "exact_rod_nrmse_raw": [
+   0.0095,
+   0.0122,
+   0.0102
+  ],
+  "exact_rod_max_err_raw_Nm": [
+   2.53,
+   3.69,
+   2.86
+  ],
+  "exact_rod_nrmse_10ms": [
+   0.0043,
+   0.0039,
+   0.0025
+  ],
+  "exact_rod_max_err_10ms_Nm": [
+   0.84,
+   0.87,
+   0.77
+  ]
+ }
+]

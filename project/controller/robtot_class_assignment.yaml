@@ -1,0 +1,28 @@
+# Which 2 trash classes each delta robot picks, and into which of its bins.
+# Written by optimisation_technique.py (main.py rewrites it on start while auto_update is true).
+#
+# strategy:  market_value   - rank classes by market value; robot 1 gets ranks 1-2, robot 2 ranks 3-4, ...
+#            expected_value - choose 6 classes / pairs that maximise value recovered per hour
+#                             (market value x how often the class arrives x robot capacity)
+# auto_update: false        - keep this file as it is (edit the classes by hand)
+# classes are listed in priority order; the first one goes to the left bin.
+# expected performance (belt at its default speed):
+#   market_value  :    3349 USD/h,   218 picks/h, robot load 0.05, 0.09, 0.04  classes [[59, 87], [95, 8], [12, 41]]
+#   expected_value:    4775 USD/h,   591 picks/h, robot load 0.28, 0.12, 0.09  classes [[59, 81], [87, 56], [95, 8]]
+
+strategy: expected_value
+auto_update: true
+
+robots:
+  - robot: 1
+    classes:
+      - {object_id: 59, name: dumbbell_059, material: copper, market_value: 25.03, bin: left}
+      - {object_id: 81, name: dumbbell_081, material: e_waste, market_value: 5.21, bin: right}
+  - robot: 2
+    classes:
+      - {object_id: 87, name: dumbbell_087, material: copper, market_value: 22.37, bin: left}
+      - {object_id: 56, name: cylinder_056, material: aluminium, market_value: 2.83, bin: right}
+  - robot: 3
+    classes:
+      - {object_id: 95, name: dumbbell_095, material: e_waste, market_value: 15.43, bin: left}
+      - {object_id: 8, name: dumbbell_008, material: copper, market_value: 10.57, bin: right}

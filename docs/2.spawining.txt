@@ -1,0 +1,52 @@
+spwaingin rules in the conveyor :
+
+1.one or more object can be present in the converot belt at time 
+2.but all the ibject should be able to fit inside the vcobveyor belt 
+3.the object thta is space ing on the coveyr belt should be cvery rand omm 
+3.all the object should be spwanned at the end of the convery belt and they should move on the conveyor bel form there 
+4.make the spwan one batch at a time such or croded but at the end of the day when they come to the conveyor belt they shoudlk a mox of 30 %overlkap and decent spreading in the ocnveyor belt that is suffuecent for me to  pick wiht the robot and al that 
+
+
+. Spawn timing
+Spawn one whole batch at a time at the feed end, inside x ∈ [0, BATCH_LENGTH].
+Spawn interval T ≥ (BATCH_LENGTH + MIN_BATCH_GAP) / BELT_SPEED, with a random extra delay on top. This stops two batches merging.
+Skip a spawn if MAX_ACTIVE would be exceeded.
+
+
+Per-object rules
+Class: weighted random, with a realistic imbalance matching your VisionSense classes.
+Pose: pick from a per-class list of resting poses. Bottles lie on their side, boxes lie flat, and so on. Add random yaw 0-360° and no other random rotation.
+Scale: jitter within ±15% of the asset size.
+Fit check: compute the top-down footprint after yaw and scale. It must lie fully inside [EDGE_MARGIN, BELT_WIDTH - EDGE_MARGIN] in Y. If it doesn’t, resample.
+Position: random X and Y inside the batch zone.
+
+
+
+Overlap rule (this resolves the “crowded” vs “fits” conflict)
+Crowded means dense in the spawn zone but never above 30% overlap.
+Definition (top-down): overlap_i = area(footprint_i ∩ footprints of other objects) / area(footprint_i).
+Generate the layout in Python before spawning:
+Sample objects one at a time.
+Reject any sample that pushes any object (the new one or an existing one) above MAX_OVERLAP.
+Retry up to N times, then accept a smaller batch.
+Never spawn interpenetrating bodies, because PhysX will explode. Where two footprints overlap, put the second object on a higher layer. Its z is the support height + clearance + DROP_HEIGHT. Spawn lower layers first and cap at MAX_LAYERS.
+Post-settle validation: in the pick zone, measure real overlap (see section 7). Flag the batch invalid if any object is above 30%.
+
+
+Colliders: convex approximations only, never the exact mesh.
+Belt friction: static ~0.7, dynamic ~0.6. Restitution ≤ 0.1.
+Mass: realistic per class. Light items such as plastic film need extra care.
+Timestep: 1/120 s or smaller. Go smaller if items tunnel through colliders.
+Guide rails: side walls along the belt, or a despawn rule for escapees.
+Layout rule: x_pick_start ≥ BATCH_LENGTH + BELT_SPEED × SETTLE_TIME. Nothing should still be tumbling when it enters the camera or pick zone.
+
+. Lifecycle
+Despawn or recycle an object when x > belt_end + margin, when |y| > BELT_WIDTH/2 + margin, or when z < belt_z - 0.1.
+Reuse prims from a pool instead of creating and deleting them.
+Reproducibility: one master seed per run, and per-batch seed = SEED + batch_index.
+
+Logging (per batch)
+At spawn: batch id, time, and per object its class, asset, scale, yaw, layer and planned overlap.
+In the pick zone: measured overlap per object. Compute it as 1 - visible_pixels / full_mask_pixels from Replicator instance segmentation, or render each object alone to get the full mask.
+Validity flag: the batch is invalid if any object exceeds MAX_OVERLAP or sits outside the belt.
+

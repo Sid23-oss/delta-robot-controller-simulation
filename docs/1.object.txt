@@ -1,0 +1,6 @@
+condition for the object :
+
+1.the oibject width should be less that that of the conveyor belt 
+2.the object that is genratoed each time should be of rand shape and wiht different cerntre of masses 
+3.each object should be of different colours 
+4.if i say like this then  this will be a problme so at max of 1000m hundred different tyope fo oobject that is nned for the this simulation 

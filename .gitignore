@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+*.mp4
+logs/
+*.pid*.*
